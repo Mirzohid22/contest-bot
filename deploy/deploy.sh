@@ -61,8 +61,13 @@ healthy() {
 
 NEW="$REPO:$SHA"
 log "deploying $SHA"
-docker pull -q "$NEW" >/dev/null
-log "image pulled"
+# An image built on the server (see README, "Deploy without the registry") is used as is.
+if docker image inspect "$NEW" >/dev/null 2>&1; then
+  log "image already on the server"
+else
+  docker pull -q "$NEW" >/dev/null
+  log "image pulled"
+fi
 
 # Remember what is running now, under a local tag, so it can come back.
 current=$(docker compose ps -q app 2>/dev/null || true)

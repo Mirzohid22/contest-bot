@@ -79,6 +79,17 @@ Deploy by hand on the server, or redeploy an older commit:
 cd ~/contest-bot && ./deploy.sh deploy <full commit sha>
 ```
 
+### Deploy without the registry
+
+The server pulls the image from GHCR, which needs `docker login ghcr.io` there with a token that can read packages. Without that login, build the image on the server from the public repo and deploy it; `deploy.sh` uses an image that is already present instead of pulling:
+
+```bash
+sha=<full commit sha>
+git clone -q https://github.com/Mirzohid22/contest-bot.git /tmp/cb-build && cd /tmp/cb-build && git checkout -q $sha
+docker build --build-arg GIT_SHA=$sha -t ghcr.io/mirzohid22/contest-bot:$sha .
+cd ~/contest-bot && ./deploy.sh deploy $sha && rm -rf /tmp/cb-build
+```
+
 ### Opening the admin panel
 
 Send `/admin` to the bot. It replies with a sign-in link that works once, for five minutes.
