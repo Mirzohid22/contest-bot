@@ -52,13 +52,25 @@ describe("contest flow", () => {
     // Only the channel still missing keeps its join button.
     expect(second.reply_markup.inline_keyboard.flat().filter((b: any) => b.url)).toHaveLength(1);
 
-    // 4. Both channels: verified, and the message becomes the personal link.
+    // 4. Both channels: verified, and the message becomes the introduction, with one
+    //    button that sends the personal link.
     h.fake.push(h.fake.memberChange(SPONSOR_B, 100, true));
     h.fake.push(h.fake.click(100, "check"));
     await waitFor(verified(100), "user 100 verified");
     const me = (await h.participant(100))!;
+    const intro = await waitFor(
+      () =>
+        h.fake
+          .sent(100, "editMessageText")
+          .find((c) => c.payload.reply_markup?.inline_keyboard?.flat().some((b: any) => b.callback_data === "link")),
+      "introduction",
+    );
+    expect(intro.payload.text).not.toContain(me.ref_code);
+    expect(intro.payload.reply_markup.inline_keyboard.flat().map((b: any) => b.callback_data)).toEqual(["link"]);
+
+    h.fake.push(h.fake.click(100, "link"));
     const status = await waitFor(
-      () => h.fake.sent(100, "editMessageText").find((c) => c.payload.text.includes(me.ref_code)),
+      () => h.fake.sent(100, "sendMessage").find((c) => c.payload.text.includes(me.ref_code)),
       "status view",
     );
     expect(status.payload.text).toContain(`https://t.me/${h.fake.botUsername}?start=${me.ref_code}`);

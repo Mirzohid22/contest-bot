@@ -30,6 +30,7 @@ import {
   progressBar,
   render,
   sponsorNames,
+  introView,
   statusView,
   textsOf,
   type View,
@@ -73,7 +74,7 @@ export function registerHandlers(bot: Bot, d: Deps): void {
   };
 
   const home = (a: ActiveContest, p: ParticipantWithUser, locale: Locale): View =>
-    p.verified_at ? statusView(a, p, d.me.username, locale) : gateView(a, locale);
+    p.verified_at ? introView(a, locale) : gateView(a, locale);
 
   /**
    * Puts the menu buttons above the message field. A message carries either inline buttons
@@ -124,7 +125,7 @@ export function registerHandlers(bot: Bot, d: Deps): void {
     } else {
       const p = await ensureParticipant(db, a.contest.id, user.id, ctx.match.trim());
       if (p.verified_at) {
-        show(user.id, statusView(a, p, d.me.username, locale));
+        show(user.id, introView(a, locale));
         sendMenu(user.id, a.contest, locale, P.START);
       } else {
         show(user.id, gateView(a, locale));
@@ -178,7 +179,7 @@ export function registerHandlers(bot: Bot, d: Deps): void {
 
     if (p.verified_at) {
       tg.answer(cb);
-      return show(userId, statusView(a, p, d.me.username, locale), msg);
+      return show(userId, introView(a, locale), msg);
     }
 
     const local = await member.check(userId, a.sponsors);
@@ -287,6 +288,13 @@ export function registerHandlers(bot: Bot, d: Deps): void {
   dm.command(["friends", "dostlar"], (ctx) => actions.friends(ctx.from));
   dm.command(["lang", "language", "til", "yazyk"], (ctx) => actions.lang(ctx.from));
   dm.command("help", (ctx) => actions.help(ctx.from));
+
+  // The button under the introduction: sends the link card as a new message, so the
+  // rules stay readable above it.
+  bot.callbackQuery("link", async (ctx) => {
+    tg.answer(ctx.callbackQuery.id);
+    await actions.link(ctx.from);
+  });
 
   // A press of a menu keyboard button arrives as plain text with the button's label.
   dm.on("message:text", async (ctx, next) => {
@@ -461,11 +469,11 @@ export function registerHandlers(bot: Bot, d: Deps): void {
     return truncate((u?.first_name ?? "").trim() || (u?.username ? `@${u.username}` : "—"), 24);
   }
 
-  /** The user passed the gate: credit the referrer (once) and show the personal link. */
+  /** The user passed the gate: credit the referrer (once) and show the introduction. */
   async function verified(a: ActiveContest, p: ParticipantWithUser, msg?: MaybeInaccessibleMessage): Promise<void> {
     const result = await credit(db, a.contest, p.id, cfg.DEFAULT_LOCALE);
     const fresh = (await getParticipant(db, a.contest.id, p.user_id)) ?? p;
-    show(p.user_id, statusView(a, fresh, d.me.username, localeOfP(fresh)), msg);
+    show(p.user_id, introView(a, localeOfP(fresh)), msg);
     if (result.verifiedNow) sendMenu(p.user_id, a.contest, localeOfP(fresh));
 
     const ref = result.referrer;

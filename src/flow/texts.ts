@@ -38,6 +38,8 @@ const uz = {
   checking: "Obunalar tekshirilmoqda…",
   wait: "Bir necha soniyadan soʻng qayta urinib koʻring.",
   press_start: "Iltimos, avval /start buyrugʻini yuboring.",
+  intro:
+    "✅ Obunangiz tasdiqlandi!\n\n<b>{title}</b> tanlovida ishtirok etish bepul.\n\nBot sizga shaxsiy taklif havolasini beradi. Uni doʻstlaringizga yuboring: havola orqali botga kirib, barcha kanallarga obuna boʻlgan har bir doʻstingiz uchun sizga +1 ball beriladi. <b>{required}</b> ball toʻplaganingizda bot sizga yopiq kanal havolasini avtomatik yuboradi.\n\nQuyidagi tugmani bosing va taklif havolangizni oling 👇",
   status:
     "🏆 <b>{title}</b>\n\n{bar}  <b>{count}/{required}</b>\nYana <b>{left}</b> ta doʻstingizni taklif qiling!\n\n🔗 Shaxsiy havolangiz:\n{link}\n\n<i>Doʻstingiz havolangiz orqali botga kirib, barcha kanallarga obuna boʻlgach hisoblanadi.</i>",
   status_qualified:
@@ -60,7 +62,7 @@ const uz = {
   friends_more: "…va yana {n} ta",
   lang_pick: "🌐 Tilni tanlang:",
   help:
-    "ℹ️ <b>Qanday ishtirok etiladi</b>\n\n1. /start ni bosing va homiy kanallarga obuna boʻling.\n2. «Obuna boʻldim» tugmasini bosing — shaxsiy havolangizni olasiz.\n3. Havolani doʻstlaringizga yuboring. Doʻst havola orqali botga kirib, kanallarga obuna boʻlgach hisoblanadi.\n4. Kerakli sondagi doʻstni taklif qilsangiz, yopiq kanalga kirish uchun shaxsiy havola keladi.\n\n<b>Buyruqlar</b>\n/start — tanlov\n/link — havolangiz va natijangiz\n/top — reyting va oʻrningiz\n/friends — taklif qilgan doʻstlaringiz\n/lang — tilni oʻzgartirish\n/help — shu yordam",
+    "ℹ️ <b>Qanday ishtirok etiladi</b>\n\n1. /start ni bosing va homiy kanallarga obuna boʻling.\n2. «Obuna boʻldim» tugmasini bosing, soʻng «Taklif havolamni olish» tugmasi bilan shaxsiy havolangizni oling.\n3. Havolani doʻstlaringizga yuboring. Doʻst havola orqali botga kirib, kanallarga obuna boʻlgach hisoblanadi.\n4. Kerakli sondagi doʻstni taklif qilsangiz, yopiq kanalga kirish uchun shaxsiy havola keladi.\n\n<b>Buyruqlar</b>\n/start — tanlov\n/link — havolangiz va natijangiz\n/top — reyting va oʻrningiz\n/friends — taklif qilgan doʻstlaringiz\n/lang — tilni oʻzgartirish\n/help — shu yordam",
   unknown: "Bu buyruqni tushunmadim. Tanlovni ochish uchun /start, yordam uchun /help ni bosing.",
   winner: "🏆 Tabriklaymiz! Siz <b>{title}</b> tanlovi gʻoliblaridan birisiz ({place}-oʻrin). Tez orada siz bilan bogʻlanamiz.",
   declined_use_own:
@@ -72,6 +74,7 @@ const uz = {
   kb_lang: "🌐 Til",
   kb_help: "ℹ️ Yordam",
   btn_check: "✅ Obuna boʻldim",
+  btn_get_link: "🔗 Taklif havolamni olish",
   btn_share: "📨 Doʻstlarni taklif qilish",
   btn_prize: "🔓 Yopiq kanalga kirish",
 };
@@ -87,6 +90,8 @@ const ru: Texts = {
   checking: "Проверяем подписки…",
   wait: "Подождите несколько секунд и попробуйте снова.",
   press_start: "Сначала отправьте /start.",
+  intro:
+    "✅ Подписка подтверждена!\n\nУчастие в конкурсе <b>{title}</b> бесплатное.\n\nБот даст вам личную пригласительную ссылку. Отправьте её друзьям: за каждого друга, который откроет бота по ссылке и подпишется на все каналы, вы получите +1 балл. Когда наберёте <b>{required}</b> баллов, бот автоматически пришлёт ссылку на закрытый канал.\n\nНажмите кнопку ниже, чтобы получить свою ссылку 👇",
   status:
     "🏆 <b>{title}</b>\n\n{bar}  <b>{count}/{required}</b>\nПригласите ещё <b>{left}</b>!\n\n🔗 Ваша личная ссылка:\n{link}\n\n<i>Друг засчитывается, когда откроет бота по вашей ссылке и подпишется на все каналы.</i>",
   status_qualified:
@@ -109,7 +114,7 @@ const ru: Texts = {
   friends_more: "…и ещё {n}",
   lang_pick: "🌐 Выберите язык:",
   help:
-    "ℹ️ <b>Как участвовать</b>\n\n1. Нажмите /start и подпишитесь на каналы спонсоров.\n2. Нажмите «Я подписался» — вы получите личную ссылку.\n3. Отправьте ссылку друзьям. Друг засчитывается, когда откроет бота по ссылке и подпишется на каналы.\n4. Когда пригласите нужное число друзей, придёт личная ссылка в закрытый канал.\n\n<b>Команды</b>\n/start — конкурс\n/link — ваша ссылка и прогресс\n/top — рейтинг и ваше место\n/friends — приглашённые друзья\n/lang — сменить язык\n/help — эта справка",
+    "ℹ️ <b>Как участвовать</b>\n\n1. Нажмите /start и подпишитесь на каналы спонсоров.\n2. Нажмите «Я подписался», затем «Получить мою ссылку».\n3. Отправьте ссылку друзьям. Друг засчитывается, когда откроет бота по ссылке и подпишется на каналы.\n4. Когда пригласите нужное число друзей, придёт личная ссылка в закрытый канал.\n\n<b>Команды</b>\n/start — конкурс\n/link — ваша ссылка и прогресс\n/top — рейтинг и ваше место\n/friends — приглашённые друзья\n/lang — сменить язык\n/help — эта справка",
   unknown: "Не понял эту команду. Нажмите /start, чтобы открыть конкурс, или /help для справки.",
   winner: "🏆 Поздравляем! Вы один из победителей конкурса <b>{title}</b> ({place}-е место). Скоро мы с вами свяжемся.",
   declined_use_own:
@@ -121,6 +126,7 @@ const ru: Texts = {
   kb_lang: "🌐 Язык",
   kb_help: "ℹ️ Помощь",
   btn_check: "✅ Я подписался",
+  btn_get_link: "🔗 Получить мою ссылку",
   btn_share: "📨 Пригласить друзей",
   btn_prize: "🔓 Войти в закрытый канал",
 };
@@ -133,6 +139,8 @@ const en: Texts = {
   checking: "Checking your subscriptions…",
   wait: "Please wait a few seconds and try again.",
   press_start: "Please send /start first.",
+  intro:
+    "✅ Your subscriptions are confirmed!\n\nTaking part in <b>{title}</b> is free.\n\nThe bot gives you a personal invite link. Send it to your friends: for every friend who opens the bot with it and subscribes to all channels, you get +1 point. Once you have <b>{required}</b> points, the bot sends you the link to the private channel automatically.\n\nPress the button below to get your invite link 👇",
   status:
     "🏆 <b>{title}</b>\n\n{bar}  <b>{count}/{required}</b>\nInvite <b>{left}</b> more!\n\n🔗 Your personal link:\n{link}\n\n<i>A friend counts once they open the bot with your link and subscribe to all channels.</i>",
   status_qualified:
@@ -156,7 +164,7 @@ const en: Texts = {
   friends_more: "…and {n} more",
   lang_pick: "🌐 Choose your language:",
   help:
-    "ℹ️ <b>How to take part</b>\n\n1. Press /start and subscribe to the sponsor channels.\n2. Press «I subscribed» to get your personal link.\n3. Send the link to friends. A friend counts once they open the bot with it and subscribe to the channels.\n4. When you have invited enough friends, you get a personal link to the private channel.\n\n<b>Commands</b>\n/start — the contest\n/link — your link and progress\n/top — leaderboard and your place\n/friends — friends you invited\n/lang — change language\n/help — this help",
+    "ℹ️ <b>How to take part</b>\n\n1. Press /start and subscribe to the sponsor channels.\n2. Press «I subscribed», then «Get my invite link».\n3. Send the link to friends. A friend counts once they open the bot with it and subscribe to the channels.\n4. When you have invited enough friends, you get a personal link to the private channel.\n\n<b>Commands</b>\n/start — the contest\n/link — your link and progress\n/top — leaderboard and your place\n/friends — friends you invited\n/lang — change language\n/help — this help",
   unknown: "I didn't understand that. Press /start to open the contest, or /help for help.",
   winner: "🏆 Congratulations! You are one of the winners of <b>{title}</b> (place {place}). We will contact you soon.",
   declined_use_own:
@@ -168,6 +176,7 @@ const en: Texts = {
   kb_lang: "🌐 Language",
   kb_help: "ℹ️ Help",
   btn_check: "✅ I subscribed",
+  btn_get_link: "🔗 Get my invite link",
   btn_share: "📨 Invite friends",
   btn_prize: "🔓 Open the private channel",
 };
@@ -230,6 +239,19 @@ export function gateView(a: ActiveContest, locale: Locale, missing?: Sponsor[]):
         [{ text: t.btn_check, callback_data: "check" }],
       ],
     },
+  };
+}
+
+/**
+ * Shown once the user has joined every sponsor channel: the contest's introduction and
+ * rules, with one button that sends the personal link (the same card as /link).
+ */
+export function introView(a: ActiveContest, locale: Locale): View {
+  const t = textsOf(a.contest, locale);
+  return {
+    text: render(t.intro, { title: a.contest.title, required: a.contest.required_invites }),
+    photo: a.contest.banner_file_id,
+    markup: { inline_keyboard: [[{ text: t.btn_get_link, callback_data: "link" }]] },
   };
 }
 

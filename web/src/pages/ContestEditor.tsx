@@ -550,6 +550,7 @@ function Prize({ contest, readOnly, onChanged }: { contest: Contest; readOnly: b
 
 const SCREENS: { id: string; label: string; keys: string[] }[] = [
   { id: "welcome", label: "Welcome", keys: ["gate", "gate_missing", "btn_check"] },
+  { id: "intro", label: "Introduction", keys: ["intro", "btn_get_link"] },
   { id: "progress", label: "Progress card", keys: ["status", "btn_share", "share_text", "notice"] },
   { id: "qualified", label: "Qualified", keys: ["status_qualified", "qualified", "btn_prize"] },
   { id: "leaderboard", label: "/top", keys: ["top_title", "top_empty", "top_you"] },
@@ -564,6 +565,9 @@ const SCREENS: { id: string; label: string; keys: string[] }[] = [
 
 const KEY_INFO: Record<string, string> = {
   gate: "First message. Placeholders: {title}, {btn_check}. The channel list is added below it.",
+  intro:
+    "Sent once the user has joined every channel: the contest's introduction and rules. The button under it sends their invite link. {title} {required}",
+  btn_get_link: "Button under the introduction. Sends the personal invite link (same as /link).",
   gate_missing: "Added when the user pressed the check button but missed a channel.",
   status: "Progress card. {title} {bar} {count} {required} {left} {link}",
   status_qualified: "Progress card once qualified. {title} {bar} {count} {required} {link}",
@@ -820,6 +824,13 @@ function buildPreview(
         photo,
       };
     }
+    case "intro":
+      return {
+        text: fillSample(t("intro"), sample),
+        buttons: [[{ text: t("btn_get_link") }]],
+        photo,
+        extra: { text: fillSample(t("status"), sample), buttons: statusButtons },
+      };
     case "progress":
       return {
         text: fillSample(t("status"), sample),
