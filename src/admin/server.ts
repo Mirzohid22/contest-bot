@@ -101,7 +101,7 @@ export async function buildAdmin(d: Deps, extra: { poller: Poller }): Promise<Fa
     return reply.code(500).send({ error: "Internal error" });
   });
 
-  app.get("/healthz", async () => ({ ok: true }));
+  app.get("/healthz", async () => ({ ok: true, version: process.env.APP_VERSION ?? "dev" }));
   app.get("/metrics", async (_req, reply) => reply.type(metrics.contentType).send(await metrics.metrics()));
 
   app.get("/admin/login", async (_req, reply) => reply.type("text/html").send(LOGIN_PAGE));

@@ -12,6 +12,10 @@ server {
     listen 80;
     server_name admin.example.com;
 
+    # Banner pictures are uploaded through here; nginx's default limit is 1 MB.
+    # The app accepts up to 10 MB.
+    client_max_body_size 12m;
+
     # Metrics stay private; read them on the server at 127.0.0.1:3200/metrics.
     location = /metrics { return 404; }
 

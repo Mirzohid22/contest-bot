@@ -196,7 +196,7 @@ describe("admin panel", () => {
   });
 
   it("exposes health and metrics", async () => {
-    expect((await h.app.http.inject({ url: "/healthz" })).json()).toEqual({ ok: true });
+    expect((await h.app.http.inject({ url: "/healthz" })).json()).toEqual({ ok: true, version: "dev" });
     const metrics = await h.app.http.inject({ url: "/metrics" });
     expect(metrics.body).toContain("tg_lane_queue_depth");
     expect(metrics.body).toContain("nodejs_eventloop_lag_seconds");

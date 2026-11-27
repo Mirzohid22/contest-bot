@@ -63,20 +63,29 @@ jobs:
           tags: |
             ${{ env.IMAGE }}:latest
             ${{ env.IMAGE }}:${{ github.sha }}
+          build-args: |
+            GIT_SHA=${{ github.sha }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
   # Deploys the image built above to the server. The SSH key in DEPLOY_SSH_KEY can run only
   # deploy/deploy.sh there (a forced command), which backs up the database, switches the app
   # to this commit's image, and rolls back if it does not become healthy.
+  # The job is green only when the public site answers with this commit, so a green run
+  # on main means the commit is live.
   deploy:
     needs: image
     runs-on: ubuntu-latest
+    # Shows as a "production" deployment on the repo page, with a link to the panel.
+    environment:
+      name: production
+      url: ${{ vars.PUBLIC_URL || 'https://contest.mirzohid.online' }}/admin/
     # One deploy at a time; a newer push waits instead of cancelling one in progress.
     concurrency:
       group: deploy-production
       cancel-in-progress: false
     env:
+      PUBLIC_URL: ${{ vars.PUBLIC_URL || 'https://contest.mirzohid.online' }}
       DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
       DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
       DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
@@ -84,16 +93,12 @@ jobs:
       DEPLOY_PORT: ${{ secrets.DEPLOY_PORT }}
     steps:
       - name: Check deploy secrets
-        id: check
         run: |
           if [ -z "$DEPLOY_SSH_KEY" ] || [ -z "$DEPLOY_KNOWN_HOSTS" ] || [ -z "$DEPLOY_HOST" ] || [ -z "$DEPLOY_USER" ]; then
-            echo "::warning::Deploy skipped: DEPLOY_SSH_KEY, DEPLOY_KNOWN_HOSTS, DEPLOY_HOST and DEPLOY_USER must be set (see README, Automatic deploys)."
-            echo "ready=false" >> "$GITHUB_OUTPUT"
-          else
-            echo "ready=true" >> "$GITHUB_OUTPUT"
+            echo "::error::Not deployed: DEPLOY_SSH_KEY, DEPLOY_KNOWN_HOSTS, DEPLOY_HOST and DEPLOY_USER must be set (see README, Automatic deploys)."
+            exit 1
           fi
       - name: Deploy ${{ github.sha }}
-        if: steps.check.outputs.ready == 'true'
         run: |
           install -m 700 -d ~/.ssh
           printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/deploy_key
@@ -105,3 +110,17 @@ jobs:
       - name: Remove key
         if: always()
         run: rm -f ~/.ssh/deploy_key
+      # From outside, through nginx and TLS, the way users reach it.
+      - name: Check ${{ env.PUBLIC_URL }} runs this commit
+        run: |
+          for i in $(seq 1 12); do
+            live=$(curl -fsS -m 10 "$PUBLIC_URL/healthz" | jq -r '.version // empty' || true)
+            if [ "$live" = "$GITHUB_SHA" ]; then
+              echo "Live: $PUBLIC_URL is running $GITHUB_SHA"
+              exit 0
+            fi
+            echo "attempt $i: live version is '${live:-unreachable}'"
+            sleep 5
+          done
+          echo "::error::$PUBLIC_URL is not running $GITHUB_SHA"
+          exit 1

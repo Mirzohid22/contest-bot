@@ -13,7 +13,11 @@ async function request(path: string, init: RequestInit): Promise<Response> {
 
 async function parse<T>(res: Response): Promise<T> {
   const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error((data as { error?: string }).error ?? `Request failed (${res.status})`);
+  if (!res.ok) {
+    const message = (data as { error?: string }).error;
+    if (!message && res.status === 413) throw new Error("The file is too large for the server");
+    throw new Error(message ?? `Request failed (${res.status})`);
+  }
   return data as T;
 }
 

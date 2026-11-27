@@ -12,7 +12,9 @@ RUN npm run build \
  && npm prune --omit=dev
 
 FROM node:24-alpine
-ENV NODE_ENV=production
+# The commit this image was built from; /healthz reports it so CI can check what is live.
+ARG GIT_SHA=dev
+ENV NODE_ENV=production APP_VERSION=$GIT_SHA
 WORKDIR /app
 COPY --from=build /app/node_modules node_modules
 COPY --from=build /app/dist dist

@@ -16,6 +16,7 @@ import {
   useLoad,
 } from "../api";
 import { go, useApp } from "../app";
+import { shrinkImage } from "../image";
 import { fillSample, type PreviewButton, TelegramPreview } from "../TelegramPreview";
 import {
   Badge,
@@ -643,10 +644,14 @@ function Messages({
 
   const onFile = async (f: File | undefined) => {
     if (!f) return;
-    if (f.size > 10 * 1024 * 1024) return run(async () => Promise.reject(new Error("The picture must be under 10 MB")));
+    // Large pictures are scaled down before upload; this only stops absurd files.
+    if (f.size > 50 * 1024 * 1024) return run(async () => Promise.reject(new Error("The picture must be under 50 MB")));
     setBannerBusy(true);
     const local = URL.createObjectURL(f);
-    const r = await run(() => upload<Contest>(`/contests/${contest.id}/banner`, f), "Banner uploaded, a preview was sent to you in Telegram");
+    const r = await run(
+      async () => upload<Contest>(`/contests/${contest.id}/banner`, await shrinkImage(f)),
+      "Banner uploaded, a preview was sent to you in Telegram",
+    );
     setBannerBusy(false);
     if (r) {
       setBannerUrl(local);
@@ -672,7 +677,7 @@ function Messages({
         <div className="banner-row">
           <div className="banner-thumb">{bannerUrl ? <img src={bannerUrl} alt="" /> : <Icon name="image" size={28} />}</div>
           <div className="stack-sm">
-            <p className="muted small">JPEG, PNG or WebP, up to 10 MB. A 16:9 picture looks best. Captions are limited to 1024 characters, so very long messages are sent without the picture.</p>
+            <p className="muted small">JPEG, PNG or WebP; large pictures are scaled down before upload. A 16:9 picture looks best. Captions are limited to 1024 characters, so very long messages are sent without the picture.</p>
             {!readOnly && (
               <div className="row">
                 <input ref={file} type="file" accept="image/jpeg,image/png,image/webp" hidden onChange={(e) => void onFile(e.target.files?.[0])} />
