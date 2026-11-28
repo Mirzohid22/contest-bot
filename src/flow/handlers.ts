@@ -58,14 +58,16 @@ export function registerHandlers(bot: Bot, d: Deps): void {
    */
   const show = (chatId: number, v: View, msg?: MaybeInaccessibleMessage) => {
     // Only inline buttons can be put on an edited message; a menu keyboard needs a new one.
+    // An edit cannot add or remove a picture either: when the view wants one and the
+    // message has none (or the other way round), a new message is sent instead.
     if (msg && "inline_keyboard" in v.markup) {
       const isPhoto = "photo" in msg && msg.photo !== undefined;
+      const wantsPhoto = !!v.photo && v.text.length <= CAPTION_MAX;
       const inline = v.markup;
-      if (!isPhoto) return tg.fire(tg.edit(msg.chat.id, msg.message_id, v.text, inline));
-      if (v.text.length <= CAPTION_MAX) {
+      if (isPhoto === wantsPhoto) {
+        if (!isPhoto) return tg.fire(tg.edit(msg.chat.id, msg.message_id, v.text, inline));
         return tg.fire(tg.editCaption(msg.chat.id, msg.message_id, v.text, inline));
       }
-      return tg.fire(tg.send(chatId, v.text, { markup: v.markup, priority: P.EDIT }));
     }
     if (v.photo && v.text.length <= CAPTION_MAX) {
       return tg.fire(tg.sendPhoto(chatId, v.photo, v.text, { markup: v.markup, priority: P.START }));

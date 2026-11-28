@@ -63,7 +63,7 @@ echo "GitHub: setting secrets on $REPO"
 gh secret set DEPLOY_SSH_KEY --repo "$REPO" < "$tmp/key"
 printf '%s\n' "$known" | gh secret set DEPLOY_KNOWN_HOSTS --repo "$REPO"
 printf '%s' "$host" | gh secret set DEPLOY_HOST --repo "$REPO"
-printf '%s' "$user" | gh secret set DEPLOY_USER --repo "$REPO"
+gh variable set DEPLOY_USER --repo "$REPO" --body "$user"
 printf '%s' "$port" | gh secret set DEPLOY_PORT --repo "$REPO"
 
 echo "Done. The private key now exists only in GitHub's secret store."

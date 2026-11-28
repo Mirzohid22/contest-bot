@@ -8,6 +8,8 @@ export interface Contest {
   prize_invite_link: string | null;
   texts: Record<string, Record<string, string>>;
   banner_file_id: string | null;
+  /** Which messages show the banner: values of BANNER_MESSAGES. */
+  banner_messages: string[];
   created_at: Date;
   started_at: Date | null;
   finished_at: Date | null;

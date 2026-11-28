@@ -563,6 +563,13 @@ const SCREENS: { id: string; label: string; keys: string[] }[] = [
   },
 ];
 
+/** Messages that can show the banner, and the preview tabs each one covers. */
+const BANNER_SPOTS: { id: string; label: string; screens: string[] }[] = [
+  { id: "welcome", label: "Welcome (channel list)", screens: ["welcome"] },
+  { id: "intro", label: "Introduction", screens: ["intro"] },
+  { id: "progress", label: "Progress card (/link)", screens: ["progress", "qualified"] },
+];
+
 const KEY_INFO: Record<string, string> = {
   gate: "First message. Placeholders: {title}, {btn_check}. The channel list is added below it.",
   intro:
@@ -672,12 +679,21 @@ function Messages({
     }
   };
 
-  const preview = buildPreview(screen, value, contest, sponsors, bannerUrl);
+  const bannerOn = new Set(contest.banner_messages ?? BANNER_SPOTS.map((s) => s.id));
+  const toggleBanner = async (spot: string, on: boolean) => {
+    const next = BANNER_SPOTS.map((s) => s.id).filter((id) => (id === spot ? on : bannerOn.has(id)));
+    if (await run(() => api(`/contests/${contest.id}`, { method: "PATCH", body: { banner_messages: next } }), "Saved")) {
+      await onSaved();
+    }
+  };
+  const spotOfScreen = BANNER_SPOTS.find((s) => s.screens.includes(screen));
+  const previewPhoto = spotOfScreen && !bannerOn.has(spotOfScreen.id) ? null : bannerUrl;
+  const preview = buildPreview(screen, value, contest, sponsors, previewPhoto);
   const current = SCREENS.find((s) => s.id === screen)!;
 
   return (
     <div className="stack">
-      <Card title="Banner" subtitle="Optional picture shown above the welcome and progress messages.">
+      <Card title="Banner" subtitle="Optional picture shown above the messages you choose below.">
         <div className="banner-row">
           <div className="banner-thumb">{bannerUrl ? <img src={bannerUrl} alt="" /> : <Icon name="image" size={28} />}</div>
           <div className="stack-sm">
@@ -693,6 +709,22 @@ function Messages({
                     Remove
                   </Button>
                 )}
+              </div>
+            )}
+            {bannerUrl && (
+              <div className="stack-sm">
+                <p className="small">Show the picture on:</p>
+                {BANNER_SPOTS.map((s) => (
+                  <label key={s.id} className="check-row">
+                    <input
+                      type="checkbox"
+                      checked={bannerOn.has(s.id)}
+                      disabled={readOnly}
+                      onChange={(e) => void toggleBanner(s.id, e.target.checked)}
+                    />
+                    {s.label}
+                  </label>
+                ))}
               </div>
             )}
           </div>

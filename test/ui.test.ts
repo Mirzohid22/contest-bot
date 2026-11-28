@@ -156,6 +156,18 @@ describe("bot screens", () => {
     expect(photo!.payload.photo).toBe(up.json.banner_file_id);
     expect(photo!.payload.reply_markup.inline_keyboard.flat().some((b: any) => b.callback_data === "check")).toBe(true);
 
+    // The picture can be turned off per message: here, off on the welcome message only.
+    const patched = await call("PATCH", `/contests/${active}`, { banner_messages: ["intro", "progress"] });
+    expect(patched.json.contest.banner_messages).toEqual(["intro", "progress"]);
+    expect((await call("PATCH", `/contests/${active}`, { banner_messages: ["nope"] })).status).toBe(400);
+    const hasButton = (c: any, data: string) => c.payload.reply_markup?.inline_keyboard?.flat().some((b: any) => b.callback_data === data);
+    h.join(701);
+    await waitFor(() => h.fake.sent(701, "sendMessage").find((c) => hasButton(c, "check")), "welcome without banner");
+    expect(h.fake.sent(701, "sendPhoto").filter((c) => hasButton(c, "check"))).toHaveLength(0);
+    // The welcome had no picture and the introduction has one, so it comes as a new message.
+    const intro = await waitFor(() => h.fake.sent(701, "sendPhoto").find((c) => hasButton(c, "link")), "introduction with banner");
+    expect(intro.payload.photo).toBe(up.json.banner_file_id);
+
     expect((await call("DELETE", `/contests/${active}/banner`)).json.banner_file_id).toBeNull();
   });
 });

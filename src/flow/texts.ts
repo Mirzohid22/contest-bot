@@ -210,6 +210,14 @@ export interface View {
   photo?: string | null;
 }
 
+/** Messages that can carry the contest's banner picture. */
+export const BANNER_MESSAGES = ["welcome", "intro", "progress"] as const;
+export type BannerMessage = (typeof BANNER_MESSAGES)[number];
+
+/** The banner's file_id if the contest shows it on this message. */
+export const bannerFor = (contest: Contest, where: BannerMessage): string | null =>
+  contest.banner_messages?.includes(where) ?? true ? contest.banner_file_id : null;
+
 export const refLink = (botUsername: string, refCode: string) => `https://t.me/${botUsername}?start=${refCode}`;
 
 const names = (sponsors: Sponsor[]) => sponsors.map((s) => s.title).join(", ");
@@ -232,7 +240,7 @@ export function gateView(a: ActiveContest, locale: Locale, missing?: Sponsor[]):
   const toJoin = missing ?? a.sponsors;
   return {
     text,
-    photo: a.contest.banner_file_id,
+    photo: bannerFor(a.contest, "welcome"),
     markup: {
       inline_keyboard: [
         ...toJoin.map((s) => [{ text: `➕ ${s.title}`, url: s.join_url }]),
@@ -250,7 +258,7 @@ export function introView(a: ActiveContest, locale: Locale): View {
   const t = textsOf(a.contest, locale);
   return {
     text: render(t.intro, { title: a.contest.title, required: a.contest.required_invites }),
-    photo: a.contest.banner_file_id,
+    photo: bannerFor(a.contest, "intro"),
     markup: { inline_keyboard: [[{ text: t.btn_get_link, callback_data: "link" }]] },
   };
 }
@@ -308,7 +316,7 @@ export function statusView(a: ActiveContest, p: Participant, botUsername: string
   if (qualified && p.prize_invite_link && !p.prize_link_used_at) {
     rows.unshift([{ text: t.btn_prize, url: p.prize_invite_link }]);
   }
-  return { text, markup: { inline_keyboard: rows }, photo: a.contest.banner_file_id };
+  return { text, markup: { inline_keyboard: rows }, photo: bannerFor(a.contest, "progress") };
 }
 
 export interface LeaderRow {

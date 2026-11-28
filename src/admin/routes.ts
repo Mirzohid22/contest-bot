@@ -7,7 +7,7 @@ import type { Executor } from "../db/index.js";
 import type { Contest, Participant, Sponsor } from "../db/types.js";
 import type { Deps } from "../deps.js";
 import { InputFile } from "grammy";
-import { defaultTexts, LOCALES, type Locale, pickLocale, render, TEXT_KEYS, textsOf } from "../flow/texts.js";
+import { BANNER_MESSAGES, defaultTexts, LOCALES, type Locale, pickLocale, render, TEXT_KEYS, textsOf } from "../flow/texts.js";
 import type { Poller } from "../ingest/poller.js";
 import { P } from "../tg/gateway.js";
 import { HttpProblem } from "./server.js";
@@ -167,6 +167,7 @@ export function registerRoutes(api: FastifyInstance, d: Deps, extra: { poller: P
         title: z.string().trim().min(1).max(200).optional(),
         required_invites: z.number().int().min(0).max(100000).optional(),
         texts: z.partialRecord(z.enum(LOCALES), z.record(z.string(), z.string().max(4000))).optional(),
+        banner_messages: z.array(z.enum(BANNER_MESSAGES)).max(BANNER_MESSAGES.length).optional(),
       })
       .parse(req.body);
     const before = await contestById(id);
@@ -192,7 +193,8 @@ export function registerRoutes(api: FastifyInstance, d: Deps, extra: { poller: P
       UPDATE contests
          SET title = ${body.title ?? before.title},
              required_invites = ${body.required_invites ?? before.required_invites},
-             texts = ${JSON.stringify(texts)}::jsonb
+             texts = ${JSON.stringify(texts)}::jsonb,
+             banner_messages = ${[...new Set(body.banner_messages ?? before.banner_messages)]}::text[]
        WHERE id = ${id} RETURNING *
     `);
     cache.invalidate();

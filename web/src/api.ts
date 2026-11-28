@@ -92,6 +92,8 @@ export interface Contest {
   prize_invite_link: string | null;
   texts: Partial<Record<Locale, Record<string, string>>>;
   banner_file_id: string | null;
+  /** Messages that show the banner: "welcome", "intro", "progress". */
+  banner_messages: string[];
   created_at: string;
   started_at: string | null;
   finished_at: string | null;

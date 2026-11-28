@@ -73,7 +73,7 @@ scp deploy/deploy.sh lab:contest-bot/ && ssh lab 'chmod 755 ~/contest-bot/deploy
 deploy/setup-deploy-key.sh lab
 ```
 
-The second command creates a key for GitHub Actions, adds it to the server's `authorized_keys` restricted to `deploy.sh` (no shell, no forwarding), stores it and the server address as `DEPLOY_*` repository secrets, and deletes the local copy. Until the secrets exist, the deploy job fails. The job's last step fetches `PUBLIC_URL/healthz` from outside and checks that it reports the pushed commit, so a green run on `main` means that commit is live. The URL defaults to https://contest.mirzohid.online; set the repository variable `PUBLIC_URL` for another server.
+The second command creates a key for GitHub Actions, adds it to the server's `authorized_keys` restricted to `deploy.sh` (no shell, no forwarding), stores it and the server address as `DEPLOY_*` repository secrets (the user name as the variable `DEPLOY_USER`), and deletes the local copy. Until the secrets exist, the deploy job fails. The job's last step fetches `PUBLIC_URL/healthz` from outside and checks that it reports the pushed commit, so a green run on `main` means that commit is live. The URL defaults to https://contest.mirzohid.online; set the repository variable `PUBLIC_URL` for another server.
 
 Deploy by hand on the server, or redeploy an older commit:
 
