@@ -3,7 +3,9 @@
 #
 # Runs on the server, from the folder that holds compose.yml and .env.
 # CI calls it over SSH with a key that may run nothing else (see README, "Automatic deploys"):
-#     ssh deploy@server "deploy <commit-sha>"
+#     printf %s "$GITHUB_TOKEN" | ssh deploy@server "deploy <commit-sha> token-on-stdin"
+# The token is the CI run's own short-lived one. It is used for this one pull, through a
+# temporary Docker config that is deleted afterwards; nothing is stored on the server.
 # By hand, on the server:
 #     ./deploy.sh deploy <commit-sha>
 #
@@ -23,9 +25,15 @@ if [ "$#" -eq 0 ]; then
   # shellcheck disable=SC2086
   set -- ${SSH_ORIGINAL_COMMAND:-}
 fi
-[ "${1:-}" = "deploy" ] || { echo "usage: deploy <40-character commit sha>" >&2; exit 2; }
+[ "${1:-}" = "deploy" ] || { echo "usage: deploy <40-character commit sha> [token-on-stdin]" >&2; exit 2; }
 SHA=${2:-}
 echo "$SHA" | grep -Eq '^[0-9a-f]{40}$' || { echo "not a commit sha: $SHA" >&2; exit 2; }
+TOKEN=
+case "${3:-}" in
+  "") ;;
+  token-on-stdin) TOKEN=$(head -c 4096 | tr -d '\r\n') ;;
+  *) echo "unknown option: $3" >&2; exit 2 ;;
+esac
 
 # One deploy at a time.
 exec 9>.deploy.lock
@@ -64,6 +72,21 @@ log "deploying $SHA"
 # An image built on the server (see README, "Deploy without the registry") is used as is.
 if docker image inspect "$NEW" >/dev/null 2>&1; then
   log "image already on the server"
+elif [ -n "$TOKEN" ]; then
+  cfg=$(mktemp -d)
+  # In a subshell so the temporary config is used only for this login and pull.
+  if (
+    export DOCKER_CONFIG="$cfg"
+    printf %s "$TOKEN" | docker login ghcr.io -u ci --password-stdin >/dev/null 2>&1 &&
+      docker pull -q "$NEW" >/dev/null
+  ); then
+    rm -rf "$cfg"
+  else
+    rm -rf "$cfg"
+    echo "could not pull $NEW with the CI token" >&2
+    exit 1
+  fi
+  log "image pulled"
 else
   docker pull -q "$NEW" >/dev/null
   log "image pulled"

@@ -76,6 +76,10 @@ jobs:
   deploy:
     needs: image
     runs-on: ubuntu-latest
+    # The server pulls the private image with this run's token (see deploy/deploy.sh).
+    permissions:
+      contents: read
+      packages: read
     # Shows as a "production" deployment on the repo page, with a link to the panel.
     environment:
       name: production
@@ -104,9 +108,11 @@ jobs:
           printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/deploy_key
           chmod 600 ~/.ssh/deploy_key
           printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > ~/.ssh/known_hosts
-          ssh -i ~/.ssh/deploy_key -p "${DEPLOY_PORT:-22}" \
+          printf %s "$GITHUB_TOKEN" | ssh -i ~/.ssh/deploy_key -p "${DEPLOY_PORT:-22}" \
             -o BatchMode=yes -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=20 \
-            "$DEPLOY_USER@$DEPLOY_HOST" "deploy $GITHUB_SHA"
+            "$DEPLOY_USER@$DEPLOY_HOST" "deploy $GITHUB_SHA token-on-stdin"
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - name: Remove key
         if: always()
         run: rm -f ~/.ssh/deploy_key

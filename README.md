@@ -61,6 +61,8 @@ Every push to `main` runs three jobs: **test**, **image** (build and push to GHC
 3. restarts the app on the new image,
 4. waits for `/healthz`, and if it does not answer, restarts the previous version and fails the job.
 
+The server pulls the private image with the run's own `GITHUB_TOKEN`, sent over the SSH connection and never stored there.
+
 One-time setup, from this repo on your computer, after copying the script to the server:
 
 ```bash
@@ -81,7 +83,7 @@ cd ~/contest-bot && ./deploy.sh deploy <full commit sha>
 
 ### Deploy without the registry
 
-The server pulls the image from GHCR, which needs `docker login ghcr.io` there with a token that can read packages. Without that login, build the image on the server from the public repo and deploy it; `deploy.sh` uses an image that is already present instead of pulling:
+The image on GHCR is private. Automatic deploys need no login on the server: the deploy job passes its own short-lived `GITHUB_TOKEN` over SSH, and `deploy.sh` uses it for that one pull through a temporary Docker config. To deploy by hand without a `docker login ghcr.io` on the server, build the image there from the public repo; `deploy.sh` uses an image that is already present instead of pulling:
 
 ```bash
 sha=<full commit sha>
