@@ -38,8 +38,12 @@ describe("contest flow", () => {
     // 2. Clicking without subscribing: Telegram is asked, the answer is "not a member".
     h.fake.push(h.fake.click(100, "check"));
     const [edit] = await waitFor(() => h.fake.sent(100, "editMessageText"), "gate edit");
-    expect(edit!.payload.text).toContain("❌ Sponsor A");
-    expect(edit!.payload.text).toContain("❌ Sponsor B");
+    // Channels are buttons named after the channel only; the text does not list them.
+    const joinButtons = (m: any) => m.reply_markup.inline_keyboard.flat().filter((b: any) => b.url).map((b: any) => b.text);
+    expect(joinButtons(gate!.payload)).toEqual(["Sponsor A", "Sponsor B"]);
+    expect(gate!.payload.text).not.toContain("Sponsor A");
+    expect(joinButtons(edit!.payload)).toEqual(["Sponsor A", "Sponsor B"]);
+    expect(edit!.payload.text).not.toContain("Sponsor");
     expect((await h.participant(100))!.verified_at).toBeNull();
 
     // 3. Subscribing to only one channel is not enough.
@@ -47,10 +51,8 @@ describe("contest flow", () => {
     h.fake.push(h.fake.click(100, "check"));
     await waitFor(() => h.fake.sent(100, "editMessageText").length === 2, "second gate edit");
     const second = h.fake.sent(100, "editMessageText")[1]!.payload;
-    expect(second.text).toContain("✅ Sponsor A");
-    expect(second.text).toContain("❌ Sponsor B");
     // Only the channel still missing keeps its join button.
-    expect(second.reply_markup.inline_keyboard.flat().filter((b: any) => b.url)).toHaveLength(1);
+    expect(joinButtons(second)).toEqual(["Sponsor B"]);
 
     // 4. Both channels: verified, and the message becomes the introduction, with one
     //    button that sends the personal link.
@@ -76,6 +78,8 @@ describe("contest flow", () => {
     expect(status.payload.text).toContain(`https://t.me/${h.fake.botUsername}?start=${me.ref_code}`);
     expect(status.payload.text).toContain("0/2");
     expect(status.payload.text).toContain("▱▱");
+    // No extra message is sent just to put the menu keyboard up.
+    expect(h.fake.sent(100, "sendMessage").filter((c) => c.payload.reply_markup?.keyboard)).toHaveLength(0);
 
     // 5. A friend who starts with the link but does not subscribe is not counted.
     h.fake.push(h.fake.start(201, me.ref_code));

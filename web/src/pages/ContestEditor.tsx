@@ -575,7 +575,7 @@ const KEY_INFO: Record<string, string> = {
   intro:
     "Sent once the user has joined every channel: the contest's introduction and rules. The button under it sends their invite link. {title} {required}",
   btn_get_link: "Button under the introduction. Sends the personal invite link (same as /link).",
-  gate_missing: "Added when the user pressed the check button but missed a channel.",
+  gate_missing: "Added when the user pressed the check button but missed a channel; only the missed channels keep their buttons.",
   status: "Progress card. {title} {bar} {count} {required} {left} {link}",
   status_qualified: "Progress card once qualified. {title} {bar} {count} {required} {link}",
   qualified: "Sent once when the user qualifies. {title} {required}",
@@ -849,10 +849,9 @@ function buildPreview(
 
   switch (screen) {
     case "welcome": {
-      const list = names.map((n, i) => `${i + 1}. ${i === names.length - 1 ? "❌" : "✅"} ${esc(n)}`).join("\n");
       return {
-        text: `${fillSample(t("gate"), sample)}\n\n${list}\n\n${fillSample(t("gate_missing"), sample)}`,
-        buttons: [[{ text: `➕ ${names[names.length - 1]}`, url: "x" }], [{ text: t("btn_check") }]],
+        text: `${fillSample(t("gate"), sample)}\n\n${fillSample(t("gate_missing"), sample)}`,
+        buttons: [[{ text: names[names.length - 1]!, url: "x" }], [{ text: t("btn_check") }]],
         photo,
       };
     }
@@ -903,7 +902,6 @@ const bar = (count: number, required: number) => {
   const filled = required <= 0 ? width : Math.min(width, Math.floor((count / required) * width));
   return "▰".repeat(filled) + "▱".repeat(width - filled);
 };
-const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
 
 // ---- 5. launch ----
 

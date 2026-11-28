@@ -79,14 +79,10 @@ export function registerHandlers(bot: Bot, d: Deps): void {
     p.verified_at ? introView(a, locale) : gateView(a, locale);
 
   /**
-   * Puts the menu buttons above the message field. A message carries either inline buttons
-   * or this keyboard, so it rides on a short message of its own after the card. Sent below
-   * new users' replies in the queue: during a spike it waits rather than delaying them.
+   * A view with the menu keyboard in place of its (empty) inline markup. A message carries
+   * either inline buttons or this keyboard, so the keyboard rides only on replies without
+   * inline buttons (/top, /friends, /help, notices); no message is sent just to show it.
    */
-  const sendMenu = (userId: number, contest: ActiveContest["contest"] | null, locale: Locale, priority: number = P.NOTICE) =>
-    tg.fire(tg.send(userId, textsOf(contest, locale).menu_ready, { markup: menuKeyboard(contest, locale), priority }));
-
-  /** A view with the menu keyboard in place of its (empty) inline markup. */
   const withMenu = (v: View, contest: ActiveContest["contest"] | null, locale: Locale): View => ({
     ...v,
     markup: menuKeyboard(contest, locale),
@@ -128,7 +124,6 @@ export function registerHandlers(bot: Bot, d: Deps): void {
       const p = await ensureParticipant(db, a.contest.id, user.id, ctx.match.trim());
       if (p.verified_at) {
         show(user.id, introView(a, locale));
-        sendMenu(user.id, a.contest, locale, P.START);
       } else {
         show(user.id, gateView(a, locale));
       }
@@ -318,7 +313,6 @@ export function registerHandlers(bot: Bot, d: Deps): void {
     const p = await getParticipant(db, a.contest.id, ctx.from.id);
     if (!p) return show(ctx.from.id, gateView(a, chosen), ctx.callbackQuery.message);
     show(ctx.from.id, home(a, p, chosen), ctx.callbackQuery.message);
-    if (p.verified_at) sendMenu(ctx.from.id, a.contest, chosen, P.EDIT);
   });
 
   // Any other button (for example from a message of an old contest): just stop the spinner.
@@ -476,7 +470,6 @@ export function registerHandlers(bot: Bot, d: Deps): void {
     const result = await credit(db, a.contest, p.id, cfg.DEFAULT_LOCALE);
     const fresh = (await getParticipant(db, a.contest.id, p.user_id)) ?? p;
     show(p.user_id, introView(a, localeOfP(fresh)), msg);
-    if (result.verifiedNow) sendMenu(p.user_id, a.contest, localeOfP(fresh));
 
     const ref = result.referrer;
     // A referrer who just qualified gets the durable outbox message instead of a notice.

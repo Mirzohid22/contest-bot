@@ -33,7 +33,7 @@ export function pickLocale(chosen: string | null | undefined, telegram: string |
 const uz = {
   no_contest: "Hozircha faol tanlov yoʻq. Keyinroq qayta urinib koʻring.",
   gate: "👋 <b>{title}</b> tanloviga xush kelibsiz!\n\nIshtirok etish uchun quyidagi kanallarga obuna boʻling, soʻng «{btn_check}» tugmasini bosing:",
-  gate_missing: "⚠️ ❌ belgisi bor kanallarga hali obuna boʻlmagansiz.",
+  gate_missing: "⚠️ Quyidagi kanallarga hali obuna boʻlmagansiz:",
   not_subscribed: "Hali obuna boʻlmagansiz: {channels}",
   checking: "Obunalar tekshirilmoqda…",
   wait: "Bir necha soniyadan soʻng qayta urinib koʻring.",
@@ -67,10 +67,9 @@ const uz = {
   winner: "🏆 Tabriklaymiz! Siz <b>{title}</b> tanlovi gʻoliblaridan birisiz ({place}-oʻrin). Tez orada siz bilan bogʻlanamiz.",
   declined_use_own:
     "Soʻrovingiz rad etildi: yopiq kanalga faqat bot sizga bergan shaxsiy havola orqali kirish mumkin. Uni olish uchun botda «🔗 Havolam» tugmasini bosing.",
-  menu_ready: "⬇️ Menyu tugmalari pastda: havolangiz, reyting va doʻstlaringiz.",
   kb_link: "🔗 Havolam",
   kb_top: "🏅 Reyting",
-  kb_friends: "👥 Doʻstlarim",
+  kb_friends: "👥 Takliflarim",
   kb_lang: "🌐 Til",
   kb_help: "ℹ️ Yordam",
   btn_check: "✅ Obuna boʻldim",
@@ -85,7 +84,7 @@ export type Texts = Record<TextKey, string>;
 const ru: Texts = {
   no_contest: "Сейчас нет активного конкурса. Загляните позже.",
   gate: "👋 Добро пожаловать в конкурс <b>{title}</b>!\n\nЧтобы участвовать, подпишитесь на каналы ниже и нажмите «{btn_check}»:",
-  gate_missing: "⚠️ Вы ещё не подписаны на каналы, отмеченные ❌.",
+  gate_missing: "⚠️ Вы ещё не подписаны на эти каналы:",
   not_subscribed: "Вы ещё не подписаны на: {channels}",
   checking: "Проверяем подписки…",
   wait: "Подождите несколько секунд и попробуйте снова.",
@@ -119,10 +118,9 @@ const ru: Texts = {
   winner: "🏆 Поздравляем! Вы один из победителей конкурса <b>{title}</b> ({place}-е место). Скоро мы с вами свяжемся.",
   declined_use_own:
     "Ваша заявка отклонена: в закрытый канал можно войти только по личной ссылке, которую дал бот. Чтобы получить её, нажмите «🔗 Моя ссылка» в боте.",
-  menu_ready: "⬇️ Кнопки меню внизу: ваша ссылка, рейтинг и друзья.",
   kb_link: "🔗 Моя ссылка",
   kb_top: "🏅 Рейтинг",
-  kb_friends: "👥 Мои друзья",
+  kb_friends: "👥 Мои приглашения",
   kb_lang: "🌐 Язык",
   kb_help: "ℹ️ Помощь",
   btn_check: "✅ Я подписался",
@@ -134,7 +132,7 @@ const ru: Texts = {
 const en: Texts = {
   no_contest: "There is no active contest right now. Please check back later.",
   gate: "👋 Welcome to <b>{title}</b>!\n\nTo take part, subscribe to the channels below, then press «{btn_check}»:",
-  gate_missing: "⚠️ Not subscribed yet to the channels marked ❌.",
+  gate_missing: "⚠️ You haven't joined these channels yet:",
   not_subscribed: "You are not subscribed yet to: {channels}",
   checking: "Checking your subscriptions…",
   wait: "Please wait a few seconds and try again.",
@@ -169,10 +167,9 @@ const en: Texts = {
   winner: "🏆 Congratulations! You are one of the winners of <b>{title}</b> (place {place}). We will contact you soon.",
   declined_use_own:
     "Your request to join was declined: the private channel can only be joined with the personal link the bot gave you. Press «🔗 My link» in the bot to get it.",
-  menu_ready: "⬇️ Menu buttons are below: your link, the leaderboard and your friends.",
   kb_link: "🔗 My link",
   kb_top: "🏅 Leaderboard",
-  kb_friends: "👥 My friends",
+  kb_friends: "👥 My invites",
   kb_lang: "🌐 Language",
   kb_help: "ℹ️ Help",
   btn_check: "✅ I subscribed",
@@ -224,18 +221,13 @@ const names = (sponsors: Sponsor[]) => sponsors.map((s) => s.title).join(", ");
 export const sponsorNames = names;
 
 /**
- * The "subscribe to these channels" message. `missing` marks channels the user is not in;
- * when it is given, every other channel is shown as done.
+ * The "subscribe to these channels" message. The channels are buttons named after the
+ * channel, not listed in the text. `missing` is the channels the user is not in yet: only
+ * those keep a button, and a line above the buttons says so.
  */
 export function gateView(a: ActiveContest, locale: Locale, missing?: Sponsor[]): View {
   const t = textsOf(a.contest, locale);
-  const missingIds = new Set(missing?.map((s) => s.id));
-  const lines = a.sponsors.map((s, i) => {
-    const mark = missing === undefined ? "▫️" : missingIds.has(s.id) ? "❌" : "✅";
-    return `${i + 1}. ${mark} ${escapeHtml(s.title)}`;
-  });
   let text = render(t.gate, { title: a.contest.title, btn_check: t.btn_check });
-  if (lines.length > 0) text += "\n\n" + lines.join("\n");
   if (missing && missing.length > 0) text += "\n\n" + render(t.gate_missing, { channels: names(missing) });
   const toJoin = missing ?? a.sponsors;
   return {
@@ -243,7 +235,7 @@ export function gateView(a: ActiveContest, locale: Locale, missing?: Sponsor[]):
     photo: bannerFor(a.contest, "welcome"),
     markup: {
       inline_keyboard: [
-        ...toJoin.map((s) => [{ text: `➕ ${s.title}`, url: s.join_url }]),
+        ...toJoin.map((s) => [{ text: s.title, url: s.join_url }]),
         [{ text: t.btn_check, callback_data: "check" }],
       ],
     },
@@ -282,9 +274,17 @@ export function menuKeyboard(contest: Contest | null, locale: Locale): ReplyKeyb
   };
 }
 
+/** Labels of menu buttons that were renamed: keyboards already on people's phones still send them. */
+const OLD_LABELS: Record<string, MenuAction> = {
+  "👥 Doʻstlarim": "friends",
+  "👥 Мои друзья": "friends",
+  "👥 My friends": "friends",
+};
+
 /** Which menu button a text is, in any language (a user may switch language with the old keyboard still up). */
 export function menuAction(contest: Contest | null, text: string): MenuAction | null {
   const want = text.trim();
+  if (OLD_LABELS[want]) return OLD_LABELS[want];
   for (const l of LOCALES) {
     const t = textsOf(contest, l);
     for (const [action, key] of MENU) if (t[key] === want) return action;
