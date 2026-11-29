@@ -43,7 +43,7 @@ const uz = {
   status:
     "🏆 <b>{title}</b>\n\n{bar}  <b>{count}/{required}</b>\nYana <b>{left}</b> ta doʻstingizni taklif qiling!\n\n🔗 Shaxsiy havolangiz:\n{link}\n\n<i>Doʻstingiz havolangiz orqali botga kirib, barcha kanallarga obuna boʻlgach hisoblanadi.</i>",
   status_qualified:
-    "🎉 <b>{title}</b>\n\n{bar}  <b>{count}/{required}</b>\nShartlar bajarildi! Yopiq kanalga qoʻshilish uchun pastdagi tugmani bosing.\n\n🔗 Shaxsiy havolangiz:\n{link}",
+    "🎉 <b>{title}</b>\n\n{bar}  <b>{count}/{required}</b>\nShartlar bajarildi! Yopiq kanalga kirish tugmasi sizga «Tabriklaymiz» xabarida yuborildi.\n\n🔗 Shaxsiy havolangiz:\n{link}",
   qualified:
     "🎉 Tabriklaymiz! Siz <b>{title}</b> tanlovi shartlarini bajardingiz.\n\nPastdagi tugmani bosing va yopiq kanalga qoʻshilish soʻrovini yuboring — u avtomatik tasdiqlanadi. Havola faqat siz uchun va bir marta ishlaydi.",
   notice: "🎉 Tabriklaymiz! Doʻstingiz <b>{name}</b> barcha homiy kanallarga obuna boʻldi va hisoblandi.\n{bar}  <b>{count}/{required}</b>",
@@ -66,7 +66,7 @@ const uz = {
   unknown: "Bu buyruqni tushunmadim. Tanlovni ochish uchun /start, yordam uchun /help ni bosing.",
   winner: "🏆 Tabriklaymiz! Siz <b>{title}</b> tanlovi gʻoliblaridan birisiz ({place}-oʻrin). Tez orada siz bilan bogʻlanamiz.",
   declined_use_own:
-    "Soʻrovingiz rad etildi: yopiq kanalga faqat bot sizga bergan shaxsiy havola orqali kirish mumkin. Uni olish uchun botda «🔗 Havolam» tugmasini bosing.",
+    "Soʻrovingiz rad etildi: yopiq kanalga faqat bot sizga bergan shaxsiy havola orqali kirish mumkin. U botdagi «Tabriklaymiz» xabarida.",
   kb_link: "🔗 Havolam",
   kb_top: "🏅 Reyting",
   kb_friends: "👥 Takliflarim",
@@ -94,7 +94,7 @@ const ru: Texts = {
   status:
     "🏆 <b>{title}</b>\n\n{bar}  <b>{count}/{required}</b>\nПригласите ещё <b>{left}</b>!\n\n🔗 Ваша личная ссылка:\n{link}\n\n<i>Друг засчитывается, когда откроет бота по вашей ссылке и подпишется на все каналы.</i>",
   status_qualified:
-    "🎉 <b>{title}</b>\n\n{bar}  <b>{count}/{required}</b>\nУсловия выполнены! Нажмите кнопку ниже, чтобы вступить в закрытый канал.\n\n🔗 Ваша личная ссылка:\n{link}",
+    "🎉 <b>{title}</b>\n\n{bar}  <b>{count}/{required}</b>\nУсловия выполнены! Кнопка входа в закрытый канал пришла вам в сообщении «Поздравляем».\n\n🔗 Ваша личная ссылка:\n{link}",
   qualified:
     "🎉 Поздравляем! Вы выполнили условия конкурса <b>{title}</b>.\n\nНажмите кнопку ниже и отправьте заявку в закрытый канал — она будет одобрена автоматически. Ссылка только для вас и работает один раз.",
   notice: "🎉 Поздравляем! Ваш друг <b>{name}</b> подписался на все каналы спонсоров и засчитан.\n{bar}  <b>{count}/{required}</b>",
@@ -117,7 +117,7 @@ const ru: Texts = {
   unknown: "Не понял эту команду. Нажмите /start, чтобы открыть конкурс, или /help для справки.",
   winner: "🏆 Поздравляем! Вы один из победителей конкурса <b>{title}</b> ({place}-е место). Скоро мы с вами свяжемся.",
   declined_use_own:
-    "Ваша заявка отклонена: в закрытый канал можно войти только по личной ссылке, которую дал бот. Чтобы получить её, нажмите «🔗 Моя ссылка» в боте.",
+    "Ваша заявка отклонена: в закрытый канал можно войти только по личной ссылке, которую дал бот. Она в сообщении «Поздравляем» от бота.",
   kb_link: "🔗 Моя ссылка",
   kb_top: "🏅 Рейтинг",
   kb_friends: "👥 Мои приглашения",
@@ -142,7 +142,7 @@ const en: Texts = {
   status:
     "🏆 <b>{title}</b>\n\n{bar}  <b>{count}/{required}</b>\nInvite <b>{left}</b> more!\n\n🔗 Your personal link:\n{link}\n\n<i>A friend counts once they open the bot with your link and subscribe to all channels.</i>",
   status_qualified:
-    "🎉 <b>{title}</b>\n\n{bar}  <b>{count}/{required}</b>\nYou have met the requirements! Press the button below to join the private channel.\n\n🔗 Your personal link:\n{link}",
+    "🎉 <b>{title}</b>\n\n{bar}  <b>{count}/{required}</b>\nYou have met the requirements! The button to join the private channel was sent to you in the «Congratulations» message.\n\n🔗 Your personal link:\n{link}",
   qualified:
     "🎉 Congratulations! You have met the requirements of <b>{title}</b>.\n\nPress the button below and request to join the private channel. Your request is approved automatically. The link is yours alone and works once.",
   notice: "🎉 Congratulations! Your friend <b>{name}</b> joined all sponsor channels and was counted.\n{bar}  <b>{count}/{required}</b>",
@@ -166,7 +166,7 @@ const en: Texts = {
   unknown: "I didn't understand that. Press /start to open the contest, or /help for help.",
   winner: "🏆 Congratulations! You are one of the winners of <b>{title}</b> (place {place}). We will contact you soon.",
   declined_use_own:
-    "Your request to join was declined: the private channel can only be joined with the personal link the bot gave you. Press «🔗 My link» in the bot to get it.",
+    "Your request to join was declined: the private channel can only be joined with the personal link the bot gave you. It is in the «Congratulations» message from the bot.",
   kb_link: "🔗 My link",
   kb_top: "🏅 Leaderboard",
   kb_friends: "👥 My invites",
@@ -208,7 +208,7 @@ export interface View {
 }
 
 /** Messages that can carry the contest's banner picture. */
-export const BANNER_MESSAGES = ["welcome", "intro", "progress"] as const;
+export const BANNER_MESSAGES = ["welcome", "intro", "progress", "qualified"] as const;
 export type BannerMessage = (typeof BANNER_MESSAGES)[number];
 
 /** The banner's file_id if the contest shows it on this message. */
@@ -293,9 +293,8 @@ export function menuAction(contest: Contest | null, text: string): MenuAction | 
 }
 
 /**
- * The "your link and progress" card shown after verification. Inline buttons are kept to
- * the one that matters (invite friends), plus the prize button once qualified; everything
- * else is in the bot's command menu.
+ * The "your link and progress" card shown after verification. Its one inline button invites
+ * friends. The prize button is not here: it comes only in the "you qualified" message.
  */
 export function statusView(a: ActiveContest, p: Participant, botUsername: string, locale: Locale): View {
   const t = textsOf(a.contest, locale);
@@ -312,10 +311,6 @@ export function statusView(a: ActiveContest, p: Participant, botUsername: string
   });
   const share = `https://t.me/share/url?url=${encodeURIComponent(link)}&text=${encodeURIComponent(t.share_text)}`;
   const rows: InlineKeyboardButton[][] = [[{ text: t.btn_share, url: share }]];
-  // Only the participant's own link: the bot approves a join request through it from them alone.
-  if (qualified && p.prize_invite_link && !p.prize_link_used_at) {
-    rows.unshift([{ text: t.btn_prize, url: p.prize_invite_link }]);
-  }
   return { text, markup: { inline_keyboard: rows }, photo: bannerFor(a.contest, "progress") };
 }
 
@@ -376,15 +371,16 @@ export function languageView(contest: Contest | null, locale: Locale): View {
   };
 }
 
-/** The durable "you qualified" message, with the participant's own prize link. */
+/** The durable "you qualified" message, with the participant's own prize link and the banner if chosen. */
 export function qualifiedView(
   contest: Contest,
   locale: Locale,
   prizeLink: string | null,
-): { text: string; markup?: InlineKeyboardMarkup } {
+): { text: string; photo: string | null; markup?: InlineKeyboardMarkup } {
   const t = textsOf(contest, locale);
   return {
     text: render(t.qualified, { title: contest.title, required: contest.required_invites }),
+    photo: bannerFor(contest, "qualified"),
     markup: prizeLink ? { inline_keyboard: [[{ text: t.btn_prize, url: prizeLink }]] } : undefined,
   };
 }

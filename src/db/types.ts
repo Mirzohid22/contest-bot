@@ -51,7 +51,8 @@ export interface OutboxRow {
   id: number;
   chat_id: number;
   priority: number;
-  payload: { text: string; markup?: unknown; prize_for?: number; prize_button?: string };
+  /** `photo`: a file_id; the text becomes its caption when it fits. */
+  payload: { text: string; markup?: unknown; photo?: string | null; prize_for?: number; prize_button?: string };
   attempts: number;
 }
 

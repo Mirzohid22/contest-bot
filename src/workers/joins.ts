@@ -2,6 +2,7 @@ import { GrammyError } from "grammy";
 import { sql } from "kysely";
 import type { Contest, JoinRequestRow, Participant } from "../db/types.js";
 import type { Deps } from "../deps.js";
+import { ensurePrizeLink } from "../contest/prize.js";
 import { localeOf } from "../contest/service.js";
 import { render, textsOf } from "../flow/texts.js";
 import { P } from "../tg/gateway.js";
@@ -81,8 +82,11 @@ export class JoinWorker {
         not_yours: render(t.declined_not_yours, { bot_link: botLink }),
         not_qualified: render(t.declined, { bot_link: botLink }),
       }[verdict.reason];
+      // A winner who used another link gets their own again: the progress card no longer has it.
+      const markup =
+        verdict.reason === "use_own_link" ? await this.ownPrizeButton(contest, r.user_id, t.btn_prize) : undefined;
       // Telegram lets the bot write to user_chat_id for a few minutes after the request.
-      tg.fire(tg.send(r.user_chat_id, text, { priority: P.IMPORTANT, maxAgeMs: 4 * 60_000 }));
+      tg.fire(tg.send(r.user_chat_id, text, { priority: P.IMPORTANT, maxAgeMs: 4 * 60_000, markup }));
     } catch (err) {
       if (!(err instanceof GrammyError)) throw err; // network: stays pending, retried next tick
       const desc = err.description;
@@ -123,6 +127,22 @@ export class JoinWorker {
     `.execute(db);
     if (left.rows[0]!.n > 0) return { approve: false, reason: "left_sponsor" };
     return { approve: true, personalLink: link };
+  }
+
+  /** The qualified participant's own single-use prize button, or nothing if it cannot be made. */
+  private async ownPrizeButton(contest: Contest, userId: number, label: string) {
+    try {
+      const r = await sql<Participant>`
+        SELECT * FROM participants WHERE contest_id = ${contest.id} AND user_id = ${userId}
+      `.execute(this.d.db);
+      const p = r.rows[0];
+      if (!p || p.prize_link_used_at) return undefined;
+      const link = await ensurePrizeLink(this.d, contest, p);
+      return link ? { inline_keyboard: [[{ text: label, url: link }]] } : undefined;
+    } catch (err) {
+      this.d.log.warn({ err, userId }, "could not resend the prize link");
+      return undefined;
+    }
   }
 
   private async finish(id: number, status: string, detail: string | null = null): Promise<void> {

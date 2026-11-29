@@ -284,3 +284,26 @@ describe("admin panel data", () => {
     await waitFor(() => h.fake.sent(winnerId).some((c) => c.payload.text.includes("gʻoliblaridan")), "winner message");
   });
 });
+
+// Last in the file: it qualifies a participant, which would change the numbers above.
+describe("qualified message", () => {
+  it("shows the banner when ticked, with the prize button on it", async () => {
+    const png = Buffer.from(
+      "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==",
+      "base64",
+    );
+    const active = await h.seedContest(2);
+    const up = await call("PUT", `/contests/${active}/banner`, png, "image/png");
+    await call("PATCH", `/contests/${active}`, { banner_messages: ["qualified"] });
+    h.join(801);
+    const code = (await waitFor(() => h.participant(801), "participant 801")).ref_code;
+    const required = (await h.app.deps.cache.active())!.contest.required_invites;
+    for (let i = 0; i < required; i++) h.join(810 + i, code);
+    const congrats = await waitFor(
+      () => h.fake.sent(801, "sendPhoto").find((c) => c.payload.reply_markup?.inline_keyboard?.flat()[0]?.url?.startsWith("https://t.me/+")),
+      "qualified message with banner",
+    );
+    expect(congrats.payload.photo).toBe(up.json.banner_file_id);
+    expect(congrats.payload.reply_markup.inline_keyboard.flat()[0].url).toMatch(/^https:\/\/t\.me\/\+/);
+  });
+});

@@ -9,6 +9,8 @@ import { every } from "../util.js";
 
 const MAX_INFLIGHT = 200;
 const MAX_ATTEMPTS = 5;
+/** Telegram's limit on a picture's caption. */
+const CAPTION_MAX = 1024;
 
 /**
  * Delivers messages that must not be lost ("you qualified", admin broadcasts).
@@ -55,8 +57,23 @@ export class OutboxWorker {
     const { db, tg, log } = this.d;
     try {
       let markup = row.payload.markup as InlineKeyboardMarkup | undefined;
-      if (row.payload.prize_for) markup = await this.prizeButton(row.payload.prize_for, row.payload.prize_button);
-      await tg.send(row.chat_id, row.payload.text, { priority: row.priority, markup });
+      if (row.payload.prize_for) {
+        // The prize button is only in this message, so wait and retry for it; the last
+        // attempt goes without it rather than not at all.
+        const lastTry = row.attempts + 1 >= MAX_ATTEMPTS;
+        markup = await this.prizeButton(row.payload.prize_for, row.payload.prize_button, !lastTry);
+      }
+      const o = { priority: row.priority, markup };
+      const photo = row.payload.photo;
+      if (typeof photo === "string" && row.payload.text.length <= CAPTION_MAX) {
+        // A picture Telegram no longer accepts must not cost the message: send the text alone.
+        await tg.sendPhoto(row.chat_id, photo, row.payload.text, o).catch((err) => {
+          if (!(err instanceof GrammyError && err.error_code === 400)) throw err;
+          return tg.send(row.chat_id, row.payload.text, o);
+        });
+      } else {
+        await tg.send(row.chat_id, row.payload.text, o);
+      }
       await sql`UPDATE outbox SET status = 'sent', sent_at = now() WHERE id = ${row.id}`.execute(db);
     } catch (err) {
       // Blocked by the user, or Telegram rejected the message itself: retrying cannot help.
@@ -78,15 +95,17 @@ export class OutboxWorker {
     }
   }
 
-  /** The "join the prize chat" button with the participant's own single-use link. */
-  private async prizeButton(participantId: number, label = "🔓"): Promise<InlineKeyboardMarkup | undefined> {
+  /**
+   * The "join the prize chat" button with the participant's own single-use link. With
+   * `retry`, a link Telegram refused throws (a plain error, so the message is retried).
+   */
+  private async prizeButton(participantId: number, label = "🔓", retry = false): Promise<InlineKeyboardMarkup | undefined> {
     const r = await sql<Participant & { c: Contest }>`
       SELECT p.*, to_jsonb(c) AS c FROM participants p JOIN contests c ON c.id = p.contest_id WHERE p.id = ${participantId}
     `.execute(this.d.db);
     const row = r.rows[0];
     if (!row) return undefined;
-    // Without a link (no prize chat yet, or Telegram refused) the message goes without the
-    // button: the user's /link makes the link later. Never a shared link instead.
+    // Without a prize chat the message goes without the button. Never a shared link instead.
     try {
       const link = await ensurePrizeLink(this.d, row.c, row);
       return link ? { inline_keyboard: [[{ text: label, url: link }]] } : undefined;
@@ -96,6 +115,7 @@ export class OutboxWorker {
         "prize-link",
         "⚠️ The bot could not create a personal link to the prize chat. Check that it is still an admin there with the “Invite users via link” right.",
       );
+      if (retry) throw new Error("prize link not created yet");
       return undefined;
     }
   }

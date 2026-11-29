@@ -552,7 +552,7 @@ const SCREENS: { id: string; label: string; keys: string[] }[] = [
   { id: "welcome", label: "Welcome", keys: ["gate", "gate_missing", "btn_check"] },
   { id: "intro", label: "Introduction", keys: ["intro", "btn_get_link"] },
   { id: "progress", label: "Progress card", keys: ["status", "btn_share", "share_text", "notice"] },
-  { id: "qualified", label: "Qualified", keys: ["status_qualified", "qualified", "btn_prize"] },
+  { id: "qualified", label: "Qualified", keys: ["qualified", "btn_prize", "status_qualified"] },
   { id: "leaderboard", label: "/top", keys: ["top_title", "top_empty", "top_you"] },
   { id: "friends", label: "/friends", keys: ["friends_title", "friends_empty", "friends_legend", "friends_more"] },
   { id: "winner", label: "Winner", keys: ["winner"] },
@@ -563,11 +563,12 @@ const SCREENS: { id: string; label: string; keys: string[] }[] = [
   },
 ];
 
-/** Messages that can show the banner, and the preview tabs each one covers. */
-const BANNER_SPOTS: { id: string; label: string; screens: string[] }[] = [
-  { id: "welcome", label: "Welcome (channel list)", screens: ["welcome"] },
-  { id: "intro", label: "Introduction", screens: ["intro"] },
-  { id: "progress", label: "Progress card (/link)", screens: ["progress", "qualified"] },
+/** Messages that can show the banner. */
+const BANNER_SPOTS: { id: string; label: string }[] = [
+  { id: "welcome", label: "Welcome (channel list)" },
+  { id: "intro", label: "Introduction" },
+  { id: "progress", label: "Progress card (/link)" },
+  { id: "qualified", label: "Qualified message (with the prize button)" },
 ];
 
 const KEY_INFO: Record<string, string> = {
@@ -577,8 +578,9 @@ const KEY_INFO: Record<string, string> = {
   btn_get_link: "Button under the introduction. Sends the personal invite link (same as /link).",
   gate_missing: "Added when the user pressed the check button but missed a channel; only the missed channels keep their buttons.",
   status: "Progress card. {title} {bar} {count} {required} {left} {link}",
-  status_qualified: "Progress card once qualified. {title} {bar} {count} {required} {link}",
-  qualified: "Sent once when the user qualifies. {title} {required}",
+  status_qualified:
+    "Progress card (/link) once qualified; it has no prize button. {title} {bar} {count} {required} {link}",
+  qualified: "Sent automatically, once, when the user qualifies, with their personal prize button. {title} {required}",
   notice: "Sent to the referrer when a friend is counted. {name} {bar} {count} {required}",
   winner: "Sent to each winner of a draw. {title} {place}",
   declined_not_yours: "Reply when someone uses another participant's personal prize link. {bot_link}",
@@ -686,9 +688,8 @@ function Messages({
       await onSaved();
     }
   };
-  const spotOfScreen = BANNER_SPOTS.find((s) => s.screens.includes(screen));
-  const previewPhoto = spotOfScreen && !bannerOn.has(spotOfScreen.id) ? null : bannerUrl;
-  const preview = buildPreview(screen, value, contest, sponsors, previewPhoto);
+  const pic = (spot: string) => (bannerOn.has(spot) ? bannerUrl : null);
+  const preview = buildPreview(screen, value, contest, sponsors, pic);
   const current = SCREENS.find((s) => s.id === screen)!;
 
   return (
@@ -800,7 +801,7 @@ function Messages({
             <TelegramPreview text={preview.text} buttons={preview.buttons} photo={preview.photo} botName={bot} />
             {preview.extra && (
               <div className="preview-extra">
-                <TelegramPreview text={preview.extra.text} buttons={preview.extra.buttons} botName={bot} />
+                <TelegramPreview text={preview.extra.text} buttons={preview.extra.buttons} photo={preview.extra.photo} botName={bot} />
               </div>
             )}
           </div>
@@ -823,8 +824,13 @@ function buildPreview(
   t: (k: string) => string,
   contest: Contest,
   sponsors: Sponsor[],
-  photo: string | null,
-): { text: string; buttons: PreviewButton[][]; photo?: string | null; extra?: { text: string; buttons: PreviewButton[][] } } {
+  pic: (spot: string) => string | null,
+): {
+  text: string;
+  buttons: PreviewButton[][];
+  photo?: string | null;
+  extra?: { text: string; buttons: PreviewButton[][]; photo?: string | null };
+} {
   const required = Math.max(contest.required_invites, 1);
   const count = Math.min(required - 1, Math.ceil(required * 0.6));
   const sample = {
@@ -852,29 +858,34 @@ function buildPreview(
       return {
         text: `${fillSample(t("gate"), sample)}\n\n${fillSample(t("gate_missing"), sample)}`,
         buttons: [[{ text: names[names.length - 1]!, url: "x" }], [{ text: t("btn_check") }]],
-        photo,
+        photo: pic("welcome"),
       };
     }
     case "intro":
       return {
         text: fillSample(t("intro"), sample),
         buttons: [[{ text: t("btn_get_link") }]],
-        photo,
+        photo: pic("intro"),
         extra: { text: fillSample(t("status"), sample), buttons: statusButtons },
       };
     case "progress":
       return {
         text: fillSample(t("status"), sample),
         buttons: statusButtons,
-        photo,
+        photo: pic("progress"),
         extra: { text: fillSample(t("notice"), sample), buttons: none },
       };
     case "qualified":
+      // The automatic message first; below it, the /link card as it looks from then on.
       return {
-        text: fillSample(t("status_qualified"), { ...sample, count: contest.required_invites, bar: bar(1, 1) }),
-        buttons: [[{ text: t("btn_prize"), url: "x" }], ...statusButtons],
-        photo,
-        extra: { text: fillSample(t("qualified"), sample), buttons: [[{ text: t("btn_prize"), url: "x" }]] },
+        text: fillSample(t("qualified"), sample),
+        buttons: [[{ text: t("btn_prize"), url: "x" }]],
+        photo: pic("qualified"),
+        extra: {
+          text: fillSample(t("status_qualified"), { ...sample, count: contest.required_invites, bar: bar(1, 1) }),
+          buttons: statusButtons,
+          photo: pic("progress"),
+        },
       };
     case "leaderboard":
       return {

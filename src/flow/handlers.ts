@@ -11,7 +11,6 @@ import {
   setLocale,
   upsertUser,
 } from "../contest/service.js";
-import { ensurePrizeLink } from "../contest/prize.js";
 import type { ParticipantWithUser } from "../db/types.js";
 import type { Deps } from "../deps.js";
 import { P } from "../tg/gateway.js";
@@ -234,15 +233,6 @@ export function registerHandlers(bot: Bot, d: Deps): void {
       const c = await commandContext(from, "link");
       if (!c) return;
       const { a, p, locale } = c;
-      const qualified = p.qualified_at !== null && p.disqualified_at === null;
-      // A qualified participant without their own prize link yet (it is made when they
-      // qualify; this covers a prize chat set later): make it, then show the card.
-      if (qualified && !p.prize_invite_link && !p.prize_link_used_at && a.contest.prize_chat_id) {
-        void ensurePrizeLink(d, a.contest, p)
-          .then((link) => show(from.id, statusView(a, { ...p, prize_invite_link: link }, d.me.username, locale)))
-          .catch((err) => log.warn({ err }, "prize link failed"));
-        return;
-      }
       show(from.id, statusView(a, p, d.me.username, locale));
     },
     async top(from) {

@@ -100,13 +100,23 @@ describe("contest flow", () => {
     expect((await h.participant(100))!.invite_count).toBe(2);
 
     // 7. The durable "you qualified" message carries a link made for this user alone.
-    const congrats = await waitFor(
-      () => h.fake.sent(100).find((c) => c.payload.text.includes("met the requirements")),
-      "qualified message",
-    );
-    const personal: string = congrats.payload.reply_markup.inline_keyboard[0][0].url;
+    const prizeUrls = (c: any): string[] =>
+      (c.payload.reply_markup?.inline_keyboard ?? []).flat().map((b: any) => b.url).filter((u: string) => u?.startsWith("https://t.me/+"));
+    const congrats = await waitFor(() => h.fake.sent(100).find((c) => prizeUrls(c).length > 0), "qualified message");
+    expect(congrats.payload.text).toContain("Congratulations");
+    const personal: string = prizeUrls(congrats)[0]!;
     expect(personal).toMatch(/^https:\/\/t\.me\/\+fake/);
     expect((await h.participant(100))!.prize_invite_link).toBe(personal);
+
+    // The /link card after qualifying has no prize button: that is only in the message above.
+    const before = h.fake.sent(100, "sendMessage").length;
+    h.fake.push(h.fake.command(100, "link"));
+    const card = await waitFor(
+      () => h.fake.sent(100, "sendMessage").slice(before).find((c) => c.payload.text.includes(me.ref_code)),
+      "qualified progress card",
+    );
+    expect(card.payload.text).toContain("2/2");
+    expect(prizeUrls(card)).toHaveLength(0);
 
     // 8. Someone else using that link is declined; its owner is approved, once.
     h.fake.push(h.fake.joinRequest(PRIZE_CHAT, 201, personal));
@@ -217,7 +227,13 @@ describe("contest flow", () => {
     h.fake.push(h.fake.memberChange(SPONSOR_A, 400, true));
     h.fake.push(h.fake.joinRequest(PRIZE_CHAT, 400, "https://t.me/+prize"));
     await waitFor(() => h.fake.count("declineChatJoinRequest") === declines + 1, "decline");
-    await waitFor(() => h.fake.sent(400).some((c) => c.payload.text.includes("only be joined with the personal link")), "reason");
+    const reply = await waitFor(
+      () => h.fake.sent(400).find((c) => c.payload.text.includes("only be joined with the personal link")),
+      "reason",
+    );
+    // With the reason comes their own link again, since the /link card does not carry it.
+    const own = (await h.participant(400))!.prize_invite_link;
+    expect(reply.payload.reply_markup.inline_keyboard.flat().map((b: any) => b.url)).toEqual([own]);
   });
 
   it("skips a sponsor channel where the bot lost admin rights, and tells the admins", async () => {
